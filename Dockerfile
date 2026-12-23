@@ -1,22 +1,21 @@
-# Importing JDK and copying required files
-FROM openjdk:19-jdk AS build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
-COPY pom.xml .
+
+COPY gradlew settings.gradle.kts build.gradle.kts ./
+COPY gradle gradle
+RUN chmod +x gradlew && ./gradlew dependencies --no-daemon > /dev/null
+
 COPY src src
+RUN ./gradlew bootJar --no-daemon && cp build/libs/*.jar app.jar
 
-# Copy Maven wrapper
-COPY mvnw .
-COPY .mvn .mvn
+FROM eclipse-temurin:21-jre
+WORKDIR /app
 
-# Set execution permission for the Maven wrapper
-RUN chmod +x ./mvnw
-RUN ./mvnw clean package -DskipTests
+RUN useradd --system --create-home appuser
+USER appuser
 
-# Stage 2: Create the final Docker image using OpenJDK 19
-FROM openjdk:19-jdk
-VOLUME /tmp
+COPY --from=build /app/app.jar app.jar
 
-# Copy the JAR from the build stage
-COPY --from=build /app/target/*.jar app.jar
-ENTRYPOINT ["java","-jar","/app.jar"]
 EXPOSE 8080
+
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
