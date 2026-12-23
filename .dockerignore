@@ -1,0 +1,20 @@
+# Secrets: never bake them into the image, pass them at runtime instead
+.env
+.env.*
+
+# Build output and caches (the image builds its own)
+build/
+.gradle/
+.kotlin/
+bin/
+out/
+
+# Editor and VCS files
+.git/
+.idea/
+.vscode/
+*.iml
+HELP.md
+Dockerfile
+.dockerignore
+compose.yaml
